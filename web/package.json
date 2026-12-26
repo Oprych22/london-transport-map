@@ -1,0 +1,24 @@
+{
+  "name": "public-transport-map",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "tsc && vitest run",
+    "e2e": "vite build --outDir dist-e2e && playwright test"
+  },
+  "dependencies": {
+    "@fontsource/fira-sans": "^5.3.1",
+    "@fontsource/fira-sans-extra-condensed": "^5.3.1",
+    "maplibre-gl": "^6.23.1",
+    "pmtiles": "^4.5.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "typescript": "5.9",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

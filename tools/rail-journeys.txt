@@ -1,0 +1,27 @@
+# Journeys whose line we know, to check the ways we find: rail-routes tools/rail-journeys.txt, then tools/rail-picture.py.
+# Each is a list of TIPLOCs with a star where the train stops. "km" is what a trial by another program gave on 26 December 2026; the rest have no figure to compare with.
+
+VICTRIC* BRIXTON HERNEH WDULWCH PNGEE KENTHOS BCKNHMJ SHRTLND BROMLYS*   # 18.1 km, by Herne Hill
+VICTRIC* DENMRKH PCKHMRY NUNHEAD CFPK CATFORD BELNGHM BCKNHMH RBRN SHRTLND BROMLYS*   # 19.8 km, by the Catford loop
+WATRLMN* CLPHMJW* RICHMND*   # 16.1 km
+WATRLMN* CLPHMJM WIMBLDN SURBITN* WOKING*   # 39.3 km
+CHRX* WLOE* LNDNBDE* LEWISHM* BLKHTH* BXLYHTH* DARTFD*   # 27.5 km, by Bexleyheath
+CHRX* WLOE* LNDNBDE* HTHRGRN* SIDCUP* DARTFD*   # 27.7 km, by Sidcup
+STPXBOX* FRNDNLT* CTMSLNK* BLFR* LNDNBDC* NORWDJ ECROYDN*   # 22.3 km, Thameslink
+BLFR* ELPHNAC* HERNEH* TULSEH* STRETHM* TOOTING* WIMBLDN*   # 17.1 km, the Wimbledon loop
+KNGX* FNPK* ALEXNDP POTRSBR*   # 20.7 km
+EUSTON* WLSDNJL WMBY HROW WATFDJ*   # West Coast main line
+EUSTON* WATFDJ*   # the same without places between
+MARYLBN* WEMBLSM HWYCOMB*   # Chiltern main line
+MARYLBN* HAROOTH* AMERSHM*   # over the Metropolitan line's tracks
+PADTON* EALINGB SLOUGH* MDNHEAD TWYFORD RDNGSTN*   # Great Western main line
+LIVST* BTHNLGR STFD* ROMFORD SHENFLD*   # Great Eastern main line
+LIVST* BTHNLGR HAKNYNM TTNHMHL* CHESHNT*   # Lea Valley
+FENCHRS* LIMHSE* BARKING* UPMNSTR* GRAYS*   # by Ockendon
+CLPHMJC* KENOLYM* SHPDSB* WLSDJHL*   # West London line
+VICTRIE* CLPHMJC* BALHAM ECROYDN* PURLEY REDHILL*   # Brighton main line
+RDNGSTN* WOKNGHM* NTHCAMP* GUILDFD* DEPDENE* REIGATE* REDHILL* EARLSWD*   # turns round at Redhill, as the trains to Gatwick do
+WATRLMN* CLPHMJW STAINES* VRGNWTR* ASCOT* WOKNGHM* RDNGSTN*   # by Staines
+STPXBOX* WHMPSTM* ELTR* RADLETT* STALBCY*   # Midland main line
+CHRX* LNDNBDE* HTHRGRN ORPNGTN* SVNOAKS*   # South Eastern main line
+VICTRIC* BROMLYS* ORPNGTN*   # Chatham line, then the curve at Petts Wood

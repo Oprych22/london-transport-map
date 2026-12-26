@@ -1,0 +1,194 @@
+:root {
+  --table: #E3E8EC; --street: #FFFFFF; --ink: #1B2430; --soft: #4A5765; --rule: #C9D1D9; --blind: #16181B; --bus: #C8152B; --trouble: #8A1020;
+  --edge: max(12px, env(safe-area-inset-left));
+  font: 17px/1.4 "Fira Sans", sans-serif; color: var(--ink);
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: var(--table); }
+body { display: flex; flex-direction: column; height: 100dvh; }
+main { position: relative; flex: 1; min-height: 0; }
+#map { position: absolute; inset: 0; font: inherit; }
+#vehicles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.pretend {
+  padding: 6px var(--edge); text-align: center; font-size: 15px;
+  background: repeating-linear-gradient(-45deg, #F7D774 0 14px, #F1C74B 14px 28px);
+}
+
+.top { position: absolute; top: 10px; left: 0; right: 0; pointer-events: none; }
+.filters { display: flex; gap: 6px; padding: 3px var(--edge); overflow-x: auto; scrollbar-width: none; pointer-events: auto; width: fit-content; max-width: 100%; }
+.filter { flex: none; min-height: 44px; padding: 6px 13px; border-radius: 5px; background: var(--ink); color: #fff; white-space: nowrap; }
+.filter-name { font-weight: 600; }
+.filter-detail { font-variant-numeric: tabular-nums; }
+.filter[aria-pressed="false"] { background: #fff; color: var(--soft); box-shadow: inset 0 0 0 1.5px var(--soft); }
+.filter[aria-pressed="false"] .filter-name { text-decoration: line-through; }
+.filter.trouble[aria-pressed="true"] { background: var(--trouble); }
+.notices { padding: 5px var(--edge); }
+.notices p { width: fit-content; max-width: 34rem; padding: 8px 12px; margin-bottom: 5px; border-radius: 5px; background: #fff; font-size: 16px; }
+
+.foot {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2px 14px;
+  padding: 5px var(--edge) max(5px, env(safe-area-inset-bottom)); font-size: 14px; background: rgb(255 255 255 / .88);
+}
+.key { display: flex; align-items: center; gap: 7px; }
+.solid, .hollow { width: 24px; height: 11px; background: var(--bus); clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%); }
+.hollow { margin-left: 8px; position: relative; }
+.hollow::after { content: ""; position: absolute; inset: 2.5px 5px 2.5px 2.5px; background: #fff; clip-path: polygon(0 0, 80% 0, 100% 50%, 80% 100%, 0 100%); }
+.credit { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--soft); }
+.credit a { color: inherit; }
+/* Opens inside the footer: a box over the map makes Chrome leave part of the map blank. */
+.credit details[open] { flex-basis: 100%; padding-right: 64px; }
+.credit summary { cursor: pointer; text-decoration: underline; list-style: none; }
+.credit summary::-webkit-details-marker { display: none; }
+.maplibregl-ctrl-group { border-radius: 5px; box-shadow: none !important; border: 1.5px solid var(--ink); }
+.maplibregl-ctrl-group button { width: 42px; height: 42px; }
+
+.panel {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 52%; overflow-y: auto; background: #fff; z-index: 3;
+  padding-bottom: env(safe-area-inset-bottom); outline-offset: -3px;
+}
+.blind {
+  display: flex; align-items: baseline; gap: .5em; width: 100%; padding: 12px 60px 12px 16px; text-align: left; background: var(--blind); color: #fff;
+  font: 600 32px/1.05 "Fira Sans Extra Condensed", sans-serif;
+}
+h2.blind { position: sticky; top: 0; z-index: 1; }
+.blind-line { flex: none; max-width: 50%; }
+.close { display: block; position: sticky; top: 6px; z-index: 2; width: 44px; height: 44px; margin: 6px 6px -50px auto; font-size: 30px; line-height: 1; color: #fff; }
+.close:focus-visible { outline-color: #fff; box-shadow: none; outline-offset: -4px; }
+.choose { padding: 14px 16px 10px; font-size: 20px; font-weight: 600; }
+.close:has(~ .choose) { color: var(--ink); background: #fff; border-radius: 5px; }
+.close:has(~ .choose):focus-visible { outline-color: var(--ink); }
+.choices { list-style: none; padding: 0 12px 12px; display: grid; gap: 6px; }
+.choices .blind { font-size: 25px; padding: 11px 14px; border-radius: 3px; }
+.about { padding: 8px 16px 16px; }
+.stops { list-style: none; padding: 0; margin-bottom: 12px; }
+.stops li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.due { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.how { font-size: 16px; color: var(--soft); }
+.rate { position: fixed; left: 8px; bottom: 90px; z-index: 5; padding: 6px 10px; background: #fff; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 699px) {
+  .wide { display: none; }
+  .with-panel .foot, .with-panel #map, .with-panel #vehicles { bottom: 52%; }
+  .with-panel #vehicles { height: 48%; }
+  /* Two fingers zoom; the buttons only took room. */
+  .maplibregl-ctrl-bottom-right, .with-panel .where-to, .with-panel .near-me { display: none; }
+  .filters { gap: 5px; }
+  .filter { padding: 6px 10px; }
+  .filter.counted .filter-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .foot { gap: 6px; padding: 0 8px max(8px, env(safe-area-inset-bottom)); background: none; pointer-events: none; }
+  .foot > * { pointer-events: auto; }
+  .about-map { flex: none; width: 44px; height: 44px; margin-left: auto; order: 2; font: 600 17px/1 "Fira Sans", sans-serif; background: radial-gradient(circle, #fff 15px, var(--ink) 15.5px 16.5px, transparent 17px); }
+  .centre { order: 2; }
+  .where-to, .near-me { order: 3; }
+  .key, .credit { display: none; }
+  .about-open .key:not(:empty), .about-open .credit { display: flex; order: 1; flex-basis: 100%; padding: 8px 12px; background: #fff; border-radius: 5px; }
+  .foot::after { content: ""; order: 2; flex-basis: 100%; }
+}
+@media (min-width: 700px) {
+  :root { --edge: 16px; }
+  .panel { top: 0; right: auto; width: 24rem; height: 100%; }
+  .blind { font-size: 40px; }
+  .with-panel .top, .with-panel .foot, .with-panel #map, .with-panel #vehicles { left: 24rem; }
+  .with-panel #vehicles { width: calc(100% - 24rem); }
+  .maplibregl-ctrl-bottom-right { bottom: 36px; }
+}
+@media (min-width: 1600px) { :root { font-size: 19px; } }
+
+/* Stops */
+.near-me { flex: none; min-height: 46px; padding: 0 14px; font-weight: 600; font-size: 16px; white-space: nowrap; background: #fff; border: 1.5px solid var(--ink); border-radius: 5px; }
+.centre { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; background: #fff; border: 1.5px solid var(--ink); border-radius: 5px; }
+.placing .maplibregl-canvas { cursor: crosshair; }
+.letter { flex: none; min-width: 1.7em; padding: 0 .35em; border: 1.75px solid var(--bus); border-radius: 1em; text-align: center; font-weight: 600; font-size: .85em; line-height: 1.6; }
+.soft, .walk { color: var(--soft); font-size: 16px; }
+.walk { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { margin: 10px 0; }
+.about .how { margin-top: 8px; }
+.position { padding: 4px 0 8px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.known { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 0; font-size: 16px; color: var(--soft); }
+.known .acts { margin: 0; gap: 14px; }
+.acts:empty { display: none; }
+.act { min-height: 44px; padding: 6px 14px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 600; }
+.plain { min-height: 44px; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.departures { list-style: none; padding: 0; }
+.departure { border-bottom: 1px solid var(--rule); }
+/* The middle column is shared: the destination takes it in the first row, the later times in the second. So their length never narrows the destination. */
+.lane { display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 7fr) auto; grid-auto-flow: dense; gap: 3px 14px; width: 100%; padding: 10px 0; align-items: baseline; text-align: left; }
+.lane > .to, .lane:not(:has(> .then)) > .where-at { grid-column: 1 / 3; }
+.lane > .due { grid-column: 3; text-align: right; font-size: 1.35rem; line-height: 1.1; }
+.then { grid-column: 2 / 4; justify-self: end; max-width: 11rem; text-align: right; color: var(--soft); font-size: 16px; font-variant-numeric: tabular-nums; }
+button.lane .then { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.where-at { grid-column: 1; color: var(--soft); font-size: 16px; font-variant-numeric: tabular-nums; }
+.lane > .seen { grid-column: 1 / -1; color: var(--soft); font-size: 16px; font-variant-numeric: tabular-nums; }
+/* Under a verdict it has a row to itself. */
+.lane > .verdict ~ .where-at { grid-column: 1 / -1; }
+/* Its other times, set in under it. */
+.later { list-style: none; padding: 0 0 10px 1rem; }
+.later li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding: 4px 0; }
+.later .due { min-width: 4.5em; }
+.later .verdict { font-size: inherit; }
+.heads { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 8px 16px 0; }
+.heads + .about { padding-top: 0; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }
+.kind { min-height: 44px; min-width: 52px; padding: 6px 13px; border-radius: 5px; font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.kind[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.line {
+  display: inline-block; padding: 1px 7px 4px; margin-right: 4px; background: var(--blind); color: #fff; box-shadow: inset 0 -4px var(--line);
+  font: 600 19px/1.2 "Fira Sans Extra Condensed", sans-serif;
+}
+.verdict { grid-column: 1; justify-self: start; font-weight: 600; font-size: 1.12rem; }
+.go-now { padding: 1px 9px; background: var(--ink); color: #fff; border-radius: 3px; }
+.too-late, .not-sure { font-weight: 400; color: var(--soft); }
+.find { display: block; padding: 0 16px; }
+.search { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 12px; font: inherit; color: inherit; background: #fff; border: 1.5px solid var(--ink); border-radius: 5px; }
+.near, .found { list-style: none; padding: 0; }
+.near-stop { padding-top: 14px; }
+.near-stop h3 { font-size: inherit; }
+.open-stop, .found-stop { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 44px; padding: 8px 0; text-align: left; }
+.open-stop .stop-name { font: 600 25px/1.1 "Fira Sans Extra Condensed", sans-serif; }
+.open-stop .walk { margin-left: auto; }
+.near-stop .lane { padding: 7px 0; }
+.found-stop { flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.found-stop .stop-name { font-weight: 600; }
+
+/* Where to? */
+.where-to { flex: 1; min-height: 46px; padding: 6px 14px; text-align: left; font-size: 19px; font-weight: 600; background: #fff; border: 1.5px solid var(--ink); border-radius: 5px; }
+.trip-asks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 8px 16px 0; }
+.by { display: flex; align-items: center; gap: 8px; }
+.time { height: 44px; padding: 0 8px; font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; color: inherit; background: #fff; border: 1.5px solid var(--ink); border-radius: 5px; }
+.trip { border-bottom: 1px solid var(--rule); }
+.trip-open { display: grid; grid-template-columns: 1fr auto; gap: 3px 14px; align-items: baseline; width: 100%; padding: 11px 0; text-align: left; }
+.trip-open .due, .trip-open .spare { text-align: right; }
+.trip-open .legs { grid-column: 1 / -1; }
+.spare { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.late { color: var(--trouble); }
+/* Chosen: as its vehicle on the map, the one with ink around it. */
+.trip-open[aria-pressed="true"] { padding-inline: 10px; box-shadow: inset 0 0 0 2px var(--ink); }
+.go { margin: 4px 0 6px; }
+
+/* Saved places */
+.saved { list-style: none; padding: 0; }
+.saved li { border-bottom: 1px solid var(--rule); }
+.saved-stop { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; align-items: baseline; width: 100%; min-height: 44px; padding: 10px 0; text-align: left; }
+.saved-stop .stop-name { font: 600 25px/1.1 "Fira Sans Extra Condensed", sans-serif; }
+.next { grid-column: 1 / -1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.next:empty { display: none; }
+.saved-edit { padding: 10px 0 4px; }
+.saved-edit .acts { gap: 18px; margin: 0; }
+.save { display: contents; }
+.save-form { flex-basis: 100%; padding: 4px 0 8px; }
+@media (min-width: 700px) {
+  /* Where the panel will be, so the filters stay where they are when it opens. */
+  .top { left: 24rem; }
+  .where-to { position: fixed; top: 13px; left: var(--edge); width: calc(24rem - 2 * var(--edge)); min-height: 48px; }
+  .about-map { display: none; }
+  .centre { position: absolute; right: 10px; bottom: 142px; }
+  .near-me { position: absolute; right: 10px; bottom: 196px; }
+  body:has(#pretend:not([hidden])) .where-to { top: 48px; }
+  .with-panel .where-to { visibility: hidden; }
+}

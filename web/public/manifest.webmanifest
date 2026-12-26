@@ -1,0 +1,10 @@
+{
+  "name": "London transport, moving now", "short_name": "Transport", "lang": "en-GB",
+  "description": "A live map of London's trains, trams, buses and boats, and whether you can catch them.",
+  "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#E3E8EC", "theme_color": "#1B2430",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
